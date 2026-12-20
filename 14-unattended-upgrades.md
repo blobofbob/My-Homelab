@@ -150,7 +150,8 @@ sudo systemctl restart apt-daily.timer apt-daily-upgrade.timer
 ```
 
 01:00 (list update) → 01:30 (install) → AIDE's 02:00 check ([13](13-aide.md)) → 03:00 reboot if one's
-needed → Lynis's 04:00 Sunday audit ([12](12-lynis.md)). Nothing overlaps.
+needed → Lynis's 04:00 Sunday audit ([12](12-lynis.md)) → Trivy's 05:00 Sunday scan ([16](16-trivy.md)), with its
+monthly heartbeat at 06:00 on the 1st. Nothing overlaps.
 
 The blank `OnCalendar=` line before the real value is required — it clears the package-default
 schedule before setting the new one; without it, both schedules apply.

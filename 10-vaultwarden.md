@@ -324,7 +324,7 @@ docker compose down
 # Restart
 docker compose restart vaultwarden
 
-# Update to latest image
+# Update to latest image (back up first, see 16 — Trivy, "Updating the images")
 docker compose pull && docker compose up -d
 
 # Follow logs live
@@ -447,6 +447,6 @@ Vaultwarden also exposes a built-in SQLite backup endpoint from the admin panel 
 
 ---
 
-*This guide cross-references the main homelab guide. See the [Reference](../reference.md) for the complete port map.*
+*See the [Reference](reference.md) for the complete port map.*
 
 **Sources:** [31]

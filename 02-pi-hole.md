@@ -126,7 +126,7 @@ This forwards HTTPS requests on port 8446 of the tailnet to Pi-hole's web admin 
 https://YOUR_MAGICDNS:8446/admin
 ```
  
-The full Tailscale Serve setup is covered in [04 — Tailscale](04-tailscale.md). The port assignments for all services are in the [Reference](../reference.md#port-map).
+The full Tailscale Serve setup is covered in [04 — Tailscale](04-tailscale.md). The port assignments for all services are in the [Reference](reference.md#port-map).
  
 ---
  

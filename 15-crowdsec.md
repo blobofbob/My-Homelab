@@ -264,8 +264,8 @@ isn't a problem on its own — it just means nothing currently on the shared lis
 ## Hub update timer — boot race
 
 `crowdsec-hubupdate.timer` runs daily via `OnCalendar=daily`, and on this Pi that lands right at
-boot (a nightly reboot happens — cause still under separate investigation, not a CrowdSec issue).
-That made every trigger effectively a boot-time trigger, and the upstream unit
+boot (the Pi used to reboot every night; the cause was not a CrowdSec issue and has since been
+**resolved**). While that lasted, every trigger was effectively a boot-time trigger, and the upstream unit
 (`/usr/lib/systemd/system/crowdsec-hubupdate.service`) has no network-readiness ordering at all —
 it starts whenever systemd gets to it in the boot sequence, race or no race.
 
@@ -386,7 +386,6 @@ If that shows `network is unreachable` errors landing in the same second as boot
 
 ---
 
-This is the last guide in the series. For the complete port map and file paths, see the
-[Reference](reference.md).
+**Next:** [16 — Trivy](16-trivy.md)
 
 **Sources:** [40] [41] [42] [43]

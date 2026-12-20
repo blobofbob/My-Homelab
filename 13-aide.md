@@ -186,7 +186,7 @@ EOF
 > it should essentially never change. When a report shows Tor-related changes, check which directory
 > they're actually under before reacting: confirm the hidden service address itself is unaffected
 > with `sudo cat /var/lib/tor/hidden_service/hostname` against the value in
-> [reference.md](../reference.md), rather than assuming either "it's just Tor, ignore it" or
+> [reference.md](reference.md), rather than assuming either "it's just Tor, ignore it" or
 > "any Tor key change is an incident."
 
 **Tailscale** — netmap cache and rotated daemon logs:

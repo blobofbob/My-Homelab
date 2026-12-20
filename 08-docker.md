@@ -109,6 +109,8 @@ docker image prune -f
 
 Run this after every `docker compose pull && docker compose up -d`. Without it, docker eats your disk space with old images.
 
+This only removes *untagged* (dangling) layers. If you follow the update procedure in [16 — Trivy](16-trivy.md#updating-the-images), it tags the old images as `rollback-<date>` copies, and those are kept until you remove them by name with `docker rmi` once the update is confirmed.
+
 ---
 
 ## Useful commands
@@ -129,7 +131,8 @@ docker images
 # Remove dangling images
 docker image prune -f
 
-# Remove all unused images (more aggressive)
+# Remove all unused images (more aggressive). Do not use this if you run Trivy
+# ([16](16-trivy.md)): it also removes the pinned Trivy and cosign images.
 docker image prune -a -f
 
 # Check disk usage by Docker

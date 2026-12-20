@@ -5,8 +5,8 @@ hardening checks and reports warnings and suggestions. It doesn't fix anything o
 periodic health check, run here weekly.
 
 This guide also sets up the **notification layer** — a lightweight mail relay that Lynis, AIDE
-([13](13-aide.md)), unattended-upgrades ([14](14-unattended-upgrades.md)), and CrowdSec
-([15](15-crowdsec.md)) all send through. It only needs setting up once, here, and every later guide
+([13](13-aide.md)), unattended-upgrades ([14](14-unattended-upgrades.md)), CrowdSec
+([15](15-crowdsec.md)), and Trivy ([16](16-trivy.md)) all send through. It only needs setting up once, here, and every later guide
 just points at it.
 
 **Prerequisites:** [01 — Initial Setup](01-initial-setup.md) complete.

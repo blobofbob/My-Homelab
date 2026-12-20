@@ -196,7 +196,7 @@ sudo ufw allow 19132/udp   # Bedrock Edition (GeyserMC)
 sudo ufw allow 19133/udp   # Bedrock Edition (secondary)
 ```
  
-These are listed as optional in the [Reference](../reference.md) port map.
+These are listed as optional in the [Reference](reference.md) port map.
  
 ---
  

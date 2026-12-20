@@ -35,11 +35,12 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 | OpenClaw | AI agent framework (Google Gemma 4 31B primary, Groq backup) |
 | n8n | Workflow automation engine, integrated with OpenClaw |
 | Vaultwarden | Self-hosted password manager |
-| msmtp | Outbound-only mail relay (Gmail app password) — shared notification layer for Lynis, AIDE, unattended-upgrades, and CrowdSec |
+| msmtp | Outbound-only mail relay (Gmail app password) — shared notification layer for Lynis, AIDE, unattended-upgrades, CrowdSec, and Trivy |
 | Lynis | Weekly CIS-style security audit (CISOfy repo) |
 | AIDE | Nightly file integrity monitoring |
 | unattended-upgrades | Automatic patching across Debian's own repos and every third-party repo added by these guides |
 | CrowdSec | Log-based intrusion detection, engine + iptables firewall bouncer |
+| Trivy | Weekly vulnerability, image-configuration and secret scan of the three container images, run as a digest-pinned container with no network access during scans; emails only new fixable findings |
  
 ---
  
@@ -123,6 +124,14 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 | `/etc/crowdsec/notifications/email.yaml` | CrowdSec email notification plugin |
 | `/etc/crowdsec/profiles.yaml` | Wires notification plugins to remediation decisions |
 | `/etc/systemd/system/crowdsec-hubupdate.service.d/override.conf` | Fixes the Hub update timer's boot-race with network readiness |
+| `~/trivy/` | Trivy project folder: scripts, pinned image digests, ignore file, database cache, saved results |
+| `~/trivy/pinned.env` | Pinned Trivy and cosign image digests |
+| `~/trivy/.trivyignore.yaml` | Accepted risks, each with a reason and a review date |
+| `~/trivy/trivy-weekly.sh` | Weekly scan job (root crontab, Sunday 05:00) |
+| `~/trivy/trivy-heartbeat.sh` | Monthly "still running" email (root crontab, 1st of the month, 06:00) |
+| `~/trivy/cache/` | Trivy vulnerability database (about 1.7 GB) |
+| `~/trivy/state/` | Previous scan results, run log, and `last-success` timestamp |
+| `~/backups/pre-update-<date>/` | Data backups and image IDs made before an image update ([16](16-trivy.md#updating-the-images)) |
  
 ---
  
@@ -173,3 +182,10 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 | [41] | https://docs.crowdsec.net/u/bouncers/firewall/ |
 | [42] | https://docs.crowdsec.net/u/observability/notification-plugins/ |
 | [43] | https://hub.crowdsec.net/ |
+| [44] | https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23 |
+| [45] | https://trivy.dev/docs/v0.76/guide/scanner/vulnerability |
+| [46] | https://www.first.org/epss/model |
+| [47] | https://www.first.org/epss/api |
+| [48] | https://api.first.org/epss |
+| [49] | https://cisa.gov/known-exploited-vulnerabilities |
+| [50] | https://github.com/cisagov/kev-data |

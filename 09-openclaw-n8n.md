@@ -498,7 +498,7 @@ docker compose down
 # Restart one service
 docker compose restart openclaw
 
-# Update to latest images
+# Update to latest images (stop first and back up, see 16 — Trivy, "Updating the images")
 docker compose pull && docker compose up -d
 
 # Follow logs live
