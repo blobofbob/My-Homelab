@@ -815,7 +815,7 @@ docker rmi n8nio/n8n:rollback-YOUR_BACKUP_DATE ghcr.io/openclaw/openclaw:rollbac
 df -h /
 ```
 
-Do not use `docker image prune -a -f`, which [08 — Docker](08-docker.md) lists among its useful commands. It removes every image that no container is using, and that includes the pinned Trivy and cosign images, because neither is in use between runs. Trivy would be pulled again on the next run, since the database step has network access, but that is a download you do not need. A plain `docker image prune -f` leaves the rollback tags alone because they are tagged, which is exactly why they have to be removed by name.
+Do not use `docker image prune -a -f`, which [08 — Docker](08-docker.md) lists among its useful commands (with a warning about this). It removes every image that no container is using, and that includes the pinned Trivy and cosign images, because neither is in use between runs. Trivy would be pulled again on the next run, since the database step has network access, but that is a download you do not need. A plain `docker image prune -f` leaves the rollback tags alone because they are tagged, which is exactly why they have to be removed by name.
 
 > **On this Pi:** The old n8n and OpenClaw images were 1.94 GB and 2.91 GB. Removing the three rollback tags took the disk from 87% to 70% used.
 
