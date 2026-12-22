@@ -123,6 +123,8 @@ sudo cat /var/lib/tor/hidden_service/hostname
  
 This is the permanent address for your hidden service as long as you keep the keys in `hidden_service/`. Losing the keys means losing the address — back up that directory.
  
+> **On this Pi:** the hidden service directory is actually `/var/lib/tor/other_hidden_service/`, not `hidden_service/`, so read the address with `sudo cat /var/lib/tor/other_hidden_service/hostname` if `hidden_service/` returns an error.
+
 To verify it works, visit your .onion address in the Tor Browser.
  
 ---
