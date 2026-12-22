@@ -59,7 +59,11 @@ Tailscale persists Serve rules natively across reboots — no action needed afte
 ```bash
 mkdir -p ~/vaultwarden
 cd ~/vaultwarden
+mkdir -p vaultwarden-data
+sudo chown -R "$(id -u):$(id -g)" vaultwarden-data
 ```
+
+> **Why create the data folder yourself?** If the folder does not exist, Docker creates it owned by `root`, and the container (which runs as a normal user, see Step 5) cannot write to it. The command `id -u` prints your numeric user ID, `id -g` prints your group ID, and `chown` gives the folder to that user and group.
 
 ---
 
@@ -103,6 +107,7 @@ services:
   vaultwarden:
     image: vaultwarden/server:latest
     container_name: vaultwarden
+    user: "YOUR_UID:YOUR_GID"
     restart: unless-stopped
     ports:
       - "${TAILSCALE_IP}:8096:80"   # Tailscale Serve proxies to this
@@ -118,6 +123,10 @@ services:
 > **Why `SIGNUPS_ALLOWED=false`?** The account is created through the admin panel in Step 9. Starting with registrations disabled means there is never a window where another device on the tailnet could register before you.
 
 > **Why two port bindings?** The Tailscale IP binding is what Tailscale Serve proxies to. The `127.0.0.1` binding allows `curl http://127.0.0.1:8096` health checks from the Pi host itself without going through Tailscale.
+
+> **Why `user:`?** The image runs as `root` by default, so without this line a compromised Vaultwarden would have root rights inside its container. Replace `YOUR_UID:YOUR_GID` with the output of `id -u` and `id -g` joined by a colon (often `1000:1000`), which must be the same owner you gave the data folder in Step 3. The Trivy scan in [16 — Trivy](16-trivy.md) still reports this as `DS-0002`, because it reads the image's own default and not your compose file.
+
+> **On this Pi:** The container ran as root at first and was switched to `1000:1000` on 22 December 2026. The data folder was backed up and given to `1000:1000` with `chown -R` while the container was stopped. The container then reached `healthy`, and login, the vault and the admin panel all worked.
 
 ---
 
@@ -241,6 +250,7 @@ services:
   vaultwarden:
     image: vaultwarden/server:latest
     container_name: vaultwarden
+    user: "YOUR_UID:YOUR_GID"
     restart: unless-stopped
     ports:
       - "${TAILSCALE_IP}:8096:80"
@@ -420,6 +430,18 @@ docker compose up -d
 ```
 
 Then use **Send test email** in the admin panel to confirm before inviting yourself.
+
+---
+
+**Vaultwarden restarts in a loop with `Permission denied` in the logs**
+
+The data folder is not owned by the user set in `user:`. Stop the container, give the folder to that user, and start it again. If your `user:` line is not your own login's IDs, replace `$(id -u):$(id -g)` with the IDs from that line:
+
+```bash
+cd ~/vaultwarden && docker compose stop
+sudo chown -R "$(id -u):$(id -g)" vaultwarden-data
+docker compose up -d
+```
 
 ---
 
