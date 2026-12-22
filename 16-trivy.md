@@ -836,7 +836,7 @@ EOF
 
 Leave the scripts, `pinned.env`, and `.trivyignore.yaml` watched, because they are the files an attacker would change to silence the scanner. If AIDE has already recorded files under `~/trivy`, the new exclusion cannot stop a check from reporting them until its database is refreshed, as [13 — AIDE](13-aide.md) explains in its verification section.
 
-[DRAFT NOTE, remove before publishing: this fragment has not been applied or verified yet. It is to be confirmed in the AIDE chat with guide 13's trace, and `~/backups` may need an exclusion too.]
+`~/backups` stays watched, so each image update shows its new backup folder once as Added. The exclusion leaves one accepted gap: AIDE won't see tampering with `previous.json` or the vulnerability database. The heartbeat and the 14-day database age rule only partly cover it.
 
 ---
 

@@ -99,6 +99,10 @@ report counts.
 > Getting the count/verdict split right here is better than discovering a security-relevant file
 > has been excluded from the database.
 
+> **The trace overwrites the last report.** `report_url=file:` (see [Reporting](#reporting)) applies
+> to `--init --limit` runs and manual `--check` runs too, so `/var/log/aide/aide.log` then holds that
+> run and not the nightly one. Copy the log first if you still need it.
+
 ---
 
 ## Scope — exclusion fragments
@@ -186,7 +190,8 @@ EOF
 > it should essentially never change. When a report shows Tor-related changes, check which directory
 > they're actually under before reacting: confirm the hidden service address itself is unaffected
 > with `sudo cat /var/lib/tor/hidden_service/hostname` against the value in
-> [reference.md](reference.md), rather than assuming either "it's just Tor, ignore it" or
+> [reference.md](reference.md) (use the path set by `HiddenServiceDir` in your `torrc`; on this Pi it
+> is `/var/lib/tor/other_hidden_service/`), rather than assuming either "it's just Tor, ignore it" or
 > "any Tor key change is an incident."
 
 **Tailscale** — netmap cache and rotated daemon logs:
@@ -244,9 +249,10 @@ EOF
 > matches traffic against. Root-level tampering with either — quietly stripping a pattern from a
 > detection file, for instance — would silently degrade CrowdSec without touching any config file
 > this guide already tracks elsewhere. The disk-churn argument that justifies excluding e.g.
-> Pi-hole's gravity backups doesn't apply the same way here: these files change rarely (only on
-> deliberate `cscli` operations, not automatically — see the note on the Hub-update timer below),
-> so watching them costs little and closes a real gap.
+> Pi-hole's gravity backups doesn't apply the same way here: `crowdsec.db` changes with every
+> decision, and the Hub files change when the daily Hub-update timer pulls new versions
+> ([15](15-crowdsec.md#hub-update-timer--boot-race)). That is a few expected entries in a report,
+> a small price for seeing tampering.
 
 ---
 
@@ -405,6 +411,34 @@ unusual account activity over reducing noise, at the cost of a "changed" entry e
 > A `notBefore` date that lines up with recent activity confirms routine renewal. A `notBefore`
 > date that predates any known renewal event, or a change with no corresponding cert-file rewrite,
 > would be the actual red flag worth investigating.
+
+**Trivy** ([16](16-trivy.md)) — the vulnerability database (about 1.7 GB, replaced weekly) and the
+per-run state, including the temporary image tar files:
+
+```bash
+sudo tee /etc/aide/aide.conf.d/31_aide_trivy > /dev/null << 'EOF'
+!/home/[^/]+/trivy/cache$
+!/home/[^/]+/trivy/cache/.*$
+!/home/[^/]+/trivy/state$
+!/home/[^/]+/trivy/state/.*$
+EOF
+```
+
+The scripts, `pinned.env` and `.trivyignore.yaml` stay watched: they are what an attacker would
+change to silence the scanner. `~/trivy/selftest/` (small, static) and `~/backups/` (holds copies of
+`.env` files) stay watched too, so each image update shows its new backup folder once as Added.
+
+> **Accepted gap:** excluding `state/` and `cache/` means AIDE won't see tampering with
+> `previous.json` (it controls what counts as "new") or with the vulnerability database. The Trivy
+> heartbeat and the rule that fails on a database older than 14 days only partly cover this.
+
+`~/trivy` is mode 750, yet the database built by `aideinit` as `_aide` does include it. To confirm
+that on your system after a reinit (expect the scripts and `selftest`, nothing under `cache/` or
+`state/`):
+
+```bash
+sudo zcat -f /var/lib/aide/aide.db | grep -aoE '^/home/[^/]+/trivy[^ ]*'
+```
 
 **Validate everything before initializing** (fast syntax check, no filesystem scan):
 
