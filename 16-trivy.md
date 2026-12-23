@@ -751,11 +751,11 @@ EOF
 
 The block prints the backup folder's contents at the end. The date in the folder's name is your `YOUR_BACKUP_DATE`, so note it for the cleanup step.
 
-**2. Stop, pull, and restart each stack.** Stopping first lets each service shut down cleanly before its image is replaced. This order is the correction made after the incident described next, and it has not yet been used for a real update.
+**2. Stop, pull, and restart each stack.** Stopping first lets each service shut down cleanly before its image is replaced. This order is the correction made after the incident described next. Step 1 has just restarted the containers, so the first command waits up to 15 minutes for OpenClaw to be `healthy` before stopping it. `-t 60` gives each container 60 seconds to shut down instead of the default 10.
 
 ```bash
-(cd ~/ai-stack && docker compose stop && docker compose pull && docker compose up -d)
-(cd ~/vaultwarden && docker compose stop && docker compose pull && docker compose up -d)
+timeout 15m sh -c 'until [ "$(docker inspect -f "{{.State.Health.Status}}" ai-stack-openclaw-1)" = healthy ]; do sleep 10; done' && (cd ~/ai-stack && docker compose stop -t 60 && docker compose pull && docker compose up -d)
+(cd ~/vaultwarden && docker compose stop -t 60 && docker compose pull && docker compose up -d)
 ```
 
 > **On this Pi:** The pull took about 700 seconds for all three images. The cause was not measured, and unpacking the layers onto the SD card is the likely bottleneck, not the download.
@@ -800,7 +800,7 @@ The `gateway.*.lock` pattern covers both kinds of lock file that this incident i
 
 If that does not work either, the backup and the rollback tags from step 1 are the way out: retag the rollback image as `:latest`, restore the data folder from the backup tar, and recreate the container. This path was prepared on this Pi but never needed, so it has not been tested.
 
-**3. Re-scan** to see what the update fixed:
+**3. Re-scan** to see what the update fixed. The scan needs free space for temporary copies of the images, so if the disk is nearly full, check the services and do step 4 first:
 
 ```bash
 time sudo ~/trivy/trivy-weekly.sh; echo "exit code: $?"
@@ -808,7 +808,7 @@ time sudo ~/trivy/trivy-weekly.sh; echo "exit code: $?"
 
 A findings email is possible here, because the new images or a fresh database can bring something new.
 
-> **On this Pi:** The re-scan took 8 minutes 15 seconds, and it emailed 53 new groups. Most of them were advisories for npm's bundled `tar` and `undici` libraries. Both KEV findings were gone from the saved results.
+> **On this Pi:** On 22 December this order was used for the first time. All three containers came up healthy or running with no restarts. The rollback tags took the disk to 89% used, so they were removed before the re-scan, which left no `CRITICAL` findings. The re-scan after the first update took 8 minutes 15 seconds, and it emailed 53 new groups. Most of them were advisories for npm's bundled `tar` and `undici` libraries. Both KEV findings were gone from the saved results.
 
 **4. Remove the rollback copies once everything works.** Old images are large, and an SD card fills up quickly. Remove only the tags you created, and refer to them by name. Replace `YOUR_BACKUP_DATE` with the date from step 1:
 
@@ -848,6 +848,8 @@ Leave the scripts, `pinned.env`, and `.trivyignore.yaml` watched, because they a
 2. Edit `TRIVY_VERSION` and `TRIVY_IMAGE` in `~/trivy/pinned.env`.
 3. Repeat the four ignore-file tests and the secret self-test, because the ignore file is experimental and detection rules can change between versions.
 4. Run `sudo ~/trivy/trivy-weekly.sh` once by hand and confirm that the exit code is 0.
+
+> **On this Pi:** The move from `0.76.2` to `0.77.0` on 23 December passed the signature check, all four ignore-file tests, the secret self-test, and the weekly run.
 
 ---
 
