@@ -371,9 +371,8 @@ sudo tee /etc/aide/aide.conf.d/31_aide_live_logs_only > /dev/null << 'EOF'
 EOF
 ```
 
-`msmtp.log` was added in a follow-up pass once it was confirmed to have no logrotate config
-(`/etc/logrotate.d/` — checked, absent), so it grows unbounded and the live-only exclusion applies
-the same way:
+`msmtp.log` was added in a follow-up pass. It is rotated weekly by `/etc/logrotate.d/msmtp` (set up
+in [12 — Lynis](12-lynis.md)), so the live-only exclusion applies to it the same way:
 
 ```bash
 sudo tee -a /etc/aide/aide.conf.d/31_aide_live_logs_only > /dev/null << 'EOF'
@@ -386,10 +385,10 @@ EOF
 > files, so there's no rotated-copy concept to preserve for these two; excluding them outright is
 > correct, not a gap.
 >
-> `msmtp.log` has no logrotate config on this system (`/etc/logrotate.d/` — checked, absent) and
-> will grow unbounded. That's a minor, separate disk-space consideration on a ~29GB SD card, not an
-> AIDE issue — worth adding a logrotate config for it at some point, tracked here as a known gap
-> rather than silently ignored.
+> `msmtp.log` is rotated weekly by `/etc/logrotate.d/msmtp`, which keeps the file from growing
+> without limit on the SD card. Only the live file is excluded, so after each weekly rotation the
+> rotated copies (`msmtp.log.1`, `msmtp.log.2.gz`, and so on) appear in the AIDE report as added or
+> changed entries once. That is expected, and it is the same behavior as for the other rotated logs.
 
 Deliberately **not** excluded, despite surfacing as noise in a real diagnostic pass on this system:
 `/var/lib/cloud/*` (cloud-init state — inert on this Pi today, but it's the on-disk mirror of

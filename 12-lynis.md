@@ -88,6 +88,37 @@ mails you automatically, without needing to pipe through `mail -s` individually:
 (sudo crontab -l 2>/dev/null; echo "MAILTO=YOUR_RECIPIENT_EMAIL") | sudo crontab -
 ```
 
+**7 — Rotate the log.** msmtp writes every mail attempt to `/var/log/msmtp.log` and never trims the
+file, so on a small SD card it would grow without limit. *Logrotate* is the Debian tool that renames,
+compresses, and deletes old copies of a log on a schedule. Run this block to create its config for
+msmtp and then test it. The config rotates the log once a week, keeps six old copies, compresses
+them (`compress`, with `delaycompress` leaving the newest old copy uncompressed for one more week),
+skips the rotation when the file is missing (`missingok`) or empty (`notifempty`):
+
+```bash
+sudo tee /etc/logrotate.d/msmtp > /dev/null << 'EOF'
+/var/log/msmtp.log {
+    weekly
+    rotate 6
+    compress
+    delaycompress
+    missingok
+    notifempty
+}
+EOF
+sudo logrotate -d /etc/logrotate.d/msmtp
+```
+
+The second command is a dry run (`-d`): it prints what logrotate would do and changes nothing. A
+warning that debug mode only prints messages, and many `Creating new state` lines, are normal. The
+output should contain no line that starts with `error:`.
+
+> **On this Pi:** The dry run printed no errors. It ended with `log does not need rotating (log has
+> already been rotated)`, so nothing was left to rotate until the next weekly run.
+
+AIDE watches the rotated copies on purpose (see [13 — AIDE](13-aide.md)), so each weekly rotation
+shows up once in its report.
+
 ---
 
 ## Installing Lynis

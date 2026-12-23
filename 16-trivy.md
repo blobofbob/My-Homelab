@@ -250,7 +250,7 @@ misconfigurations:
     paths:
       - "/in/vaultwarden.tar"
     expired_at: YOUR_REVIEW_DATE
-    statement: "The Vaultwarden image runs as root by default. The container is reachable only through the Tailscale IP and localhost. Running it as a normal user is planned for the hardening phase."
+    statement: "The Vaultwarden image runs as root by default, but the container is started as a normal user with the user: line in its compose file (guide 10). Trivy reads the image default user, so this finding is expected to stay. The container is reachable only through the Tailscale IP and localhost."
 EOF
 chmod 640 ~/trivy/.trivyignore.yaml
 ```
@@ -267,6 +267,8 @@ Four tests on the same image showed how the ignore file behaves. Each test chang
 | D | The id written without the `AVD-` prefix (`DS-0002`) | The finding was suppressed |
 
 Entries for individual vulnerabilities were not tested, and the setup has none. Repeat these four tests whenever you change the pinned Trivy version, because the ignore file is experimental and its behavior could change.
+
+> **On this Pi:** On 22 December 2026 the Vaultwarden container was switched to run as `1000:1000` (see [10 — Vaultwarden](10-vaultwarden.md)). The `DS-0002` entry was kept, because the check reads the image's default user. Its statement was rewritten to say so, and its review date was moved to 30 June 2027.
 
 ---
 

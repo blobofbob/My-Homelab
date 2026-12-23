@@ -98,6 +98,7 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 |---|---|
 | `/etc/tor/torrc` | Tor configuration — relay and hidden service settings |
 | `/var/lib/tor/hidden_service/` | Tor hidden service directory (root-protected — requires `sudo` at time of writing) |
+| `/var/lib/tor/other_hidden_service/` | The same hidden service directory under the name it has on the author's Pi (see [05 — Tor](05-tor.md)) |
 | `/etc/apache2/sites-available/` | Apache virtual host config files |
 | `/var/www/html/` | Apache document root |
 | `/etc/letsencrypt/` | Certbot certificates and renewal config |
@@ -109,6 +110,7 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 | `~/vaultwarden/.env` | Vaultwarden environment variables |
 | `~/vaultwarden/vaultwarden-data/` | Vaultwarden database, attachments, and encryption keys — **back this up** |
 | `/etc/msmtprc` | System-wide mail relay config (Gmail app password) — root-only readable, root's crontab `MAILTO` routes through it |
+| `/etc/logrotate.d/msmtp` | Rotates `/var/log/msmtp.log` weekly and keeps six compressed copies ([12 — Lynis](12-lynis.md)) |
 | `/etc/apt/sources.list.d/cisofy-lynis.list` | Lynis apt repo (CISOfy) |
 | `/var/log/lynis-report.dat` | Lynis machine-readable report — grep for `^warning\|^suggestion` |
 | `/etc/aide/aide.conf` | AIDE main config |

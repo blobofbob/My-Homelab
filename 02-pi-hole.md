@@ -88,6 +88,38 @@ This pulls down and processes the lists. A curated set of blocklists is availabl
  
 ---
  
+## Checking DNS answers with DNSSEC
+
+DNSSEC (DNS Security Extensions) adds a cryptographic signature to DNS answers for domains that
+support it. With *validation* turned on, Pi-hole checks those signatures and refuses an answer that
+fails the check, so a forged answer for a signed domain is not passed on to your devices. It only
+works when the upstream DNS provider supports DNSSEC; Cloudflare and Quad9 both do. Run these
+commands to turn validation on, restart Pi-hole, and test it with a signed domain:
+
+```bash
+sudo pihole-FTL --config dns.dnssec true
+sudo systemctl restart pihole-FTL
+sleep 5
+dig +dnssec cloudflare.com @127.0.0.1 | grep -E 'status:|flags:'
+```
+
+The first command prints `true`. The test should print `status: NOERROR`, and the flags line should
+contain `ad` (authenticated data), which means that the answer was validated. The setting is saved
+in `/etc/pihole/pihole.toml`.
+
+> **On this Pi:** On 22 December 2026 the setting printed `true`, and the test query returned
+> `status: NOERROR` with the flags `qr rd ra ad`.
+
+If sites stop resolving after you turn validation on, turn it off again with the same command and
+`false` in place of `true`, and restart Pi-hole:
+
+```bash
+sudo pihole-FTL --config dns.dnssec false
+sudo systemctl restart pihole-FTL
+```
+
+---
+ 
 ## Tailscale integration — ad blocking on the tailnet
  
 With the setup above, Pi-hole only blocks ads for devices on your local network. To extend it to devices on your tailnet (phones, laptops, etc. connecting remotely via Tailscale), two things are needed.
