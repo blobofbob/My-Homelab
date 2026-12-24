@@ -45,7 +45,7 @@ sudo ufw allow 9001/tcp  # Tor relay (ORPort)
 **4 — Pi-hole DNS — local subnet only:**
 
 ```bash
-sudo ufw allow from 192.168.11.0/24 to any port 53
+sudo ufw allow from 192.168.1.0/24 to any port 53
 ```
 
 **5 — Docker containers → Pi INPUT:**
@@ -96,7 +96,7 @@ Anywhere on tailscale0     ALLOW       Anywhere
 9001/tcp                   ALLOW       Anywhere
 80/tcp                     ALLOW       Anywhere
 443/tcp                    ALLOW       Anywhere
-53                         ALLOW       192.168.11.0/24
+53                         ALLOW       192.168.1.0/24
 Anywhere                   ALLOW       172.16.0.0/12
 Anywhere (v6) on tailscale0 ALLOW       Anywhere (v6)
 25565/tcp (v6)             ALLOW       Anywhere (v6)

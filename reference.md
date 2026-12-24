@@ -61,7 +61,7 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
  
 | Port | Protocol | Service | Restriction |
 |---|---|---|---|
-| 53 | TCP/UDP | Pi-hole DNS | `192.168.11.0/24` only |
+| 53 | TCP/UDP | Pi-hole DNS | `192.168.1.0/24` only |
  
 ### Tailscale only — HTTPS via Tailscale Serve
  
