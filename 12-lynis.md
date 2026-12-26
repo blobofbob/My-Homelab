@@ -332,8 +332,11 @@ MaxAuthTries 3
 MaxSessions 3
 TCPKeepAlive no
 X11Forwarding no
+PasswordAuthentication no 
 EOF
 ```
+
+> **`PasswordAuthentication no` and Tailscale SSH.** [04 — Tailscale](04-tailscale.md#ssh-over-tailscale) turns on Tailscale SSH, which answers port 22 for connections from the tailnet without using `sshd`. Those logins never ask for a password, and the settings in this file were not tested against them. `sshd` still serves everything else that can reach port 22. On this Pi that includes Docker containers, because the UFW rule for `172.16.0.0/12` in [11 — UFW](11-ufw.md) lets them reach any host port. `PasswordAuthentication no` stops a compromised container from guessing your password there. Without an `authorized_keys` file, your user then has no network login through `sshd` at all, and the ways in are Tailscale SSH and the physical console. Leave the line out if you rely on password logins to `sshd` (for example, if Tailscale SSH is off and you have no keys).
 
 **Test before reloading — a syntax error here risks a lockout:**
 
@@ -351,11 +354,16 @@ sudo systemctl reload sshd
 the command, so a mistake surfaces as "still connected, changes didn't apply" rather than "locked
 out."
 
-Confirm the running config actually picked up the changes (`sshd -T` reads live state, not just the
-file on disk):
+Confirm the effective configuration. `sshd -T` prints what `sshd` would load from the config files right now, which is not necessarily what the running daemon has loaded; the reload above is what applies it:
 
 ```bash
-sudo sshd -T | grep -iE "allowtcpforwarding|allowagentforwarding|clientalivecountmax|loglevel|maxauthtries|maxsessions|tcpkeepalive|x11forwarding"
+sudo sshd -T | grep -iE "allowtcpforwarding|allowagentforwarding|clientalivecountmax|loglevel|maxauthtries|maxsessions|tcpkeepalive|x11forwarding|passwordauthentication"
+```
+
+`sshd -T` only shows what the config files say. To prove that the running `sshd` no longer offers passwords, try a password login against it from the Pi itself. A loopback connection is not intercepted by Tailscale SSH, so this reaches the real `sshd`. Host key checking is off for this one call, because the test is about authentication and nothing is saved. It should end with `Permission denied (publickey).` If `password` appears among the listed methods, the running `sshd` has not picked up the change:
+
+```bash
+ssh -o UserKnownHostsFile=/dev/null -o StrictHostKeyChecking=no -o BatchMode=yes -o PreferredAuthentications=password -o PubkeyAuthentication=no YOUR_USERNAME@127.0.0.1 true
 ```
 
 ---

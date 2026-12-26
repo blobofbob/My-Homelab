@@ -191,3 +191,7 @@ Quick-access tables for every guide. All port numbers, file paths, and sources l
 | [48] | https://api.first.org/epss |
 | [49] | https://cisa.gov/known-exploited-vulnerabilities |
 | [50] | https://github.com/cisagov/kev-data |
+| [51] | https://tailscale.com/docs/features/tailscale-ssh |
+| [52] | https://tailscale.com/docs/reference/syntax/policy-file |
+| [53] | https://tailscale.com/docs/features/tailnet-policy-file/manage-tailnet-policies |
+| [54] | https://tailscale.com/docs/features/access-control/key-expiry |
